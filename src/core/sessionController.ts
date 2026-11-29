@@ -530,6 +530,7 @@ export class ClauseGuardSessionController {
   public async runOfflineLocalClauseTriage(clauseText: string): Promise<ContractFinding> {
     const finding = await runLocalSingleClauseTriage(clauseText, "ONLY_ON_DEVICE", {
       firebaseConfig: this.firebaseConfig,
+      profile: this.documentProfile,
     });
     if (finding.observedInferenceSource === "on_device") {
       this.lastLocalSdkSource = "on_device";
