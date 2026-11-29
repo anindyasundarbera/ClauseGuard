@@ -597,6 +597,9 @@ export function plainFinding(f: ContractFinding): { title: string; message: stri
           message: "The part we checked looks like a standard clause. It is still worth reading the whole document yourself.",
         };
   }
+  if (f.findingId === "LOCAL-TRIAGE-DET-DOC") {
+    return { title: f.title, message: f.rationale };
+  }
   let message = (f.rationale || f.rehydratedExcerpt || f.anonymizedExcerpt || "").trim();
   message = message
     .replace(/^\s*Nano weights unavailable locally;\s*/i, "")
