@@ -1,6 +1,6 @@
 # Devpost submission text (paste-ready)
 
-Items marked **TODO** need the owner. Nothing below claims results that are not in `evidence/`.
+Nothing below claims results that are not in `evidence/`.
 
 ## Basics
 
@@ -109,7 +109,7 @@ TypeScript, Vite, Vitest, Firebase AI Logic (`firebase/ai`), Firebase App Check 
 - **Pre-existing code:** None. All work on ClauseGuard started on 2026-11-17, inside the submission period (Nov 11 - Nov 30, 2026). The first commit (`0daed88`) is from that day, and the full history of this repository is public.
 - **AI coding assistants** (Claude Code) were used to write and test parts of the code and docs. Standard open-source libraries are used under their own licences.
 - **No secrets or personal data in the repo:** only public Firebase web identifiers; `.env.local` is git-ignored. Sample documents are entirely made up (names, IBANs, IDs). A secret scan of the full git history (2026-11-27) found no API keys, tokens or private keys; the Firebase web API key was never committed.
-- **Free for judges:** TODO confirm the hosted URL needs no login and no payment. Text inference uses free-tier models; no billing is required. If judges need Chrome flags for the on-device path, point them to README section 7 and note the app still runs (deterministic local mode, practice-mode cloud) without them.
+- **Free for judges:** the hosted URL needs no login and no payment (the app has no sign-in). Text inference uses free-tier models; no billing is required. If judges need Chrome flags for the on-device path, point them to README section 7 and note the app still runs (deterministic local mode, practice-mode cloud) without them.
 - **Not legal or medical advice.** Output is a first-pass flag.
 - **Limits of evidence:** one real cloud call is recorded (localhost, App Check debug token, one sample, one model); the broader 11-scenario egress suite used a local mock endpoint; the on-device proof is a single Linux machine on Chrome 158. No user or usage statistics exist.
 - **Testing instructions for judges (paste):** Open https://clauseguard-hybrid-1c5e2.web.app/#walk in desktop Chrome and follow the hints on the sample lease. Watch the "Left this device" note in the side panel: it shows 0 until you approve, then 1 request. Without Chrome's on-device model the app still works with built-in rules and says so. To stay fully local, choose "Check on this device only" (works offline). Setup is in the README.
