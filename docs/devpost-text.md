@@ -1,6 +1,6 @@
 # Devpost submission text (paste-ready)
 
-Items marked **TODO** need the owner. Nothing below claims results that are not in `evidence/`.
+Nothing below claims results that are not in `evidence/`.
 
 ## Basics
 
@@ -8,7 +8,7 @@ Items marked **TODO** need the owner. Nothing below claims results that are not 
 - **Platform selected:** Web (Chrome app, on-device Gemma/Gemini Nano via Firebase AI Logic)
 - **Repo (public, Apache-2.0):** https://github.com/anindyasundarbera/ClauseGuard (check the repo's About box shows "Apache-2.0" once public)
 - **Hosted URL:** https://clauseguard-hybrid-1c5e2.web.app (Firebase Hosting; free, no login for judges: see the confirmation item below)
-- **Video (YouTube, public, <= 3 min):** TODO
+- **Video (YouTube, public, <= 3 min):** https://youtu.be/xU4oUomnDtM (2:55)
 
 ## Tagline (under 60 chars)
 
@@ -42,11 +42,13 @@ Check it: [approvalMachine.ts](https://github.com/anindyasundarbera/ClauseGuard/
 
 ## Gallery images (captions)
 
-1. Start: the "Walk through a sample lease" card, with "Left this device: 0 requests". Proves nothing leaves before you choose.
-2. Review: the list of suggested items to hide. Proves a person decides what is sensitive.
-3. Approve: "Would be sent, exactly as shown", with placeholders and 0 requests. Proves the cloud text is visible before it is sent.
-4. Results: real names restored, "1 request to cloud AI" and the text fingerprint. Proves one approved request, and names return locally.
-5. Offline, "Check on this device only". Proves the app works with no cloud at all.
+Stills from the demo video (sample data only).
+
+1. Dramatization with sample data: what pasting a lease into a chatbot gives away.
+2. Start screen: "Left this device: 0". Nothing has left before you choose.
+3. Review: see the exact cleaned text, with placeholders, before anything is sent.
+4. One approved cloud request. Names, address and IBAN are not in it.
+5. Results: a plain finding about the lease's deposit rules (Clause 6.2 against 8.4).
 
 ## Inspiration
 
@@ -93,7 +95,7 @@ All from files in `evidence/`:
 
 ## What's next
 
-- Run and record a live end-to-end cloud call against the production Firebase project and publish that evidence.
+- Save the live-site cloud call shown in the demo video as evidence (the recorded evidence today is the localhost run).
 - Benchmark Gemma's own extraction quality (the current benchmark measures only the deterministic detector).
 - OCR for scanned documents, more document types, and a Chrome-extension version for use inside web mail and DMS tools.
 - User testing with real tenants, patients and small legal teams. None has happened yet.
@@ -101,15 +103,16 @@ All from files in `evidence/`:
 
 ## Built with
 
-TypeScript, Vite, Vitest, Firebase AI Logic (`firebase/ai`), Firebase App Check (reCAPTCHA Enterprise), Firebase Remote Config, Firebase Hosting (planned), Gemini (cloud, `gemini-3.5-flash-lite` default), Chrome Prompt API / Gemma 4 on-device model, pdf.js, JSZip, Playwright, Chrome DevTools Protocol, Python (probes and tests), Mermaid (docs).
+TypeScript, Vite, Vitest, Firebase AI Logic (`firebase/ai`), Firebase App Check (reCAPTCHA Enterprise), Firebase Remote Config, Firebase Hosting, Gemini (cloud, `gemini-3.5-flash-lite` default), Chrome Prompt API / Gemma 4 on-device model, pdf.js, JSZip, Playwright, Chrome DevTools Protocol, Python (probes and tests), Mermaid (docs).
 
 ## Required disclosures (paste into the "additional info" / testing instructions fields)
 
 - **How Firebase AI Logic is used:** see "How we built it". Imported and called at runtime in `src/core/firebase/firebaseClient.ts`, `src/core/orchestration/nanoAdapter.ts`, `src/core/inference/approvalMachine.ts`.
 - **Pre-existing code:** None. All work on ClauseGuard started on 2026-11-17, inside the submission period (Nov 11 - Nov 30, 2026). The first commit (`0daed88`) is from that day, and the full history of this repository is public.
+- **AI-generated media:** the demo video voice and sound effects are AI-generated (ElevenLabs, credited in the video description); the music was made for the video. All documents shown are made-up samples.
 - **AI coding assistants** (Claude Code) were used to write and test parts of the code and docs. Standard open-source libraries are used under their own licences.
 - **No secrets or personal data in the repo:** only public Firebase web identifiers; `.env.local` is git-ignored. Sample documents are entirely made up (names, IBANs, IDs). A secret scan of the full git history (2026-11-27) found no API keys, tokens or private keys; the Firebase web API key was never committed.
-- **Free for judges:** TODO confirm the hosted URL needs no login and no payment. Text inference uses free-tier models; no billing is required. If judges need Chrome flags for the on-device path, point them to README section 7 and note the app still runs (deterministic local mode, practice-mode cloud) without them.
+- **Free for judges:** the hosted URL needs no login and no payment (the app has no sign-in). Text inference uses free-tier models; no billing is required. If judges need Chrome flags for the on-device path, point them to README section 7 and note the app still runs (deterministic local mode, practice-mode cloud) without them.
 - **Not legal or medical advice.** Output is a first-pass flag.
 - **Limits of evidence:** one real cloud call is recorded (localhost, App Check debug token, one sample, one model); the broader 11-scenario egress suite used a local mock endpoint; the on-device proof is a single Linux machine on Chrome 158. No user or usage statistics exist.
 - **Testing instructions for judges (paste):** Open https://clauseguard-hybrid-1c5e2.web.app/#walk in desktop Chrome and follow the hints on the sample lease. Watch the "Left this device" note in the side panel: it shows 0 until you approve, then 1 request. Without Chrome's on-device model the app still works with built-in rules and says so. To stay fully local, choose "Check on this device only" (works offline). Setup is in the README.
