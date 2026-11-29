@@ -133,6 +133,8 @@ export class ClauseGuardSessionController {
   public firebaseInitSequence: string[] = [];
   public lastLocalSdkSource: "on_device" | "DEGRADED_DETERMINISTIC_SAFE" | null = null;
   public lastCloudSdkSource: "in_cloud" | "SIMULATED_CLOUD_SYNTHESIS" | null = null;
+  /** True once a check (cloud or on-device) has finished for this document, even when it found nothing. */
+  public analysisComplete = false;
   public downloadProgressPct: number | null = null;
   public remoteConfigSnapshot: RemoteConfigRuntimeSnapshot = { ...DEFAULT_REMOTE_CONFIG_SNAPSHOT };
   private currentCloudAbortController: AbortController | null = null;
@@ -246,6 +248,7 @@ export class ClauseGuardSessionController {
     this.abortInFlightCloudAnalysis();
     this.warnings = [];
     this.findings = [];
+    this.analysisComplete = false;
     this.cloudInferenceSource = null;
     this.lastCloudSdkSource = null;
     this.approvalMachine.transitionTo("RAW_INGESTED");
@@ -483,6 +486,9 @@ export class ClauseGuardSessionController {
 
     const snap = this.approvalMachine.getSnapshot();
     const effectiveConfig = opts.firebaseConfig ?? this.firebaseConfig;
+    // Set only when the real ONLY_IN_CLOUD path answered. An empty reply is still a real cloud call,
+    // so where the check ran must never be inferred from the first finding.
+    let calledCloud = false;
     try {
       const res = await analyzeApprovedPayload(snap, this.redaction, {
         cloudMode: "ONLY_IN_CLOUD",
@@ -493,6 +499,7 @@ export class ClauseGuardSessionController {
         allowLocalSimulatedCloud: opts.allowSimulatedCloud ?? true,
         signal: abortCtrl.signal,
         onFirebaseTelemetry: (info) => {
+          calledCloud = true;
           this.appCheckStatus = info.appCheckStatus;
           this.firebaseInitSequence = info.initSequence;
           this.selectedCloudModel = info.modelUsed as SupportedFirebaseCloudModel;
@@ -511,9 +518,10 @@ export class ClauseGuardSessionController {
       }
       this.findings = res;
       const primary = res[0];
-      if (primary?.analysisSource === "FIREBASE_AI_LOGIC_ONLY_IN_CLOUD") {
+      this.analysisComplete = true;
+      if (calledCloud || primary?.analysisSource === "FIREBASE_AI_LOGIC_ONLY_IN_CLOUD") {
         this.lastCloudSdkSource = "in_cloud";
-        this.cloudInferenceSource = `FIREBASE_AI_LOGIC_ONLY_IN_CLOUD (${primary.modelUsed ?? this.selectedCloudModel}, inferenceSource=in_cloud)`;
+        this.cloudInferenceSource = `FIREBASE_AI_LOGIC_ONLY_IN_CLOUD (${primary?.modelUsed ?? this.selectedCloudModel}, inferenceSource=in_cloud)`;
       } else {
         this.lastCloudSdkSource = "SIMULATED_CLOUD_SYNTHESIS";
         this.cloudInferenceSource = "SIMULATED_CLOUD_SYNTHESIS (0 external packets)";
@@ -536,6 +544,7 @@ export class ClauseGuardSessionController {
       this.lastLocalSdkSource = "on_device";
     }
     this.findings = [finding, ...this.findings];
+    this.analysisComplete = true;
     return finding;
   }
 
@@ -599,6 +608,7 @@ export class ClauseGuardSessionController {
     this.bindings = [];
     this.redaction = null;
     this.findings = [];
+    this.analysisComplete = false;
     this.warnings = [];
     this.cloudInferenceSource = null;
     this.lastCloudSdkSource = null;

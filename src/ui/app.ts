@@ -1072,7 +1072,7 @@ function renderApprove(): void {
 
   const status = el("ledger-status");
   status.classList.toggle("is-sent", false);
-  if (controller.findings.length > 0 && controller.lastCloudSdkSource === "in_cloud") {
+  if (controller.analysisComplete && controller.lastCloudSdkSource === "in_cloud") {
     status.textContent = "Only the cleaned text above was sent, once, after your approval.";
     status.classList.add("is-sent");
   } else if (approved && hybrid) {
@@ -1150,7 +1150,7 @@ const talliedDocs = new Set<string>();
 let finishShownFor: unknown = null;
 
 function renderFinish(): void {
-  const done = controller.findings.length > 0 && Boolean(controller.document);
+  const done = controller.analysisComplete && Boolean(controller.document);
   const lede = el("results-lede");
   if (!done) {
     finishShownFor = null;
@@ -1185,7 +1185,13 @@ function renderResults(): void {
   renderFinish();
   const list = el("findings-list");
   list.replaceChildren();
-  el("findings-empty").hidden = controller.findings.length > 0;
+  const empty = el("findings-empty");
+  empty.hidden = controller.findings.length > 0;
+  const nothingFound = controller.analysisComplete && controller.findings.length === 0;
+  empty.querySelector(".empty-title")!.textContent = nothingFound ? "Nothing worth a look this time." : "No results yet.";
+  empty.querySelector(".muted")!.textContent = nothingFound
+    ? "The check finished and did not flag anything in the cleaned text. That is not legal advice: read the document yourself too."
+    : "Approve the cleaned text and run the deeper check, or check on this device only.";
   const srcBox = el("results-source");
   srcBox.hidden = true;
 
@@ -1267,7 +1273,7 @@ function renderEgress(): void {
   const snap = controller.approvalMachine.getSnapshot();
   const v = describeEgress({
     counts: egressCounts,
-    cloudSource: controller.findings.length > 0 ? t.lastCloudInferenceSource : null,
+    cloudSource: controller.analysisComplete ? t.lastCloudInferenceSource : null,
     approvedSha: snap.approvedPayloadSha256 ?? null,
     localSource: local,
   });
@@ -1320,7 +1326,7 @@ function startWalk(): void {
 
 function renderAll(): void {
   const focus = focusKey(document.activeElement);
-  const maxStep = furthestStep(Boolean(controller.document), controller.findings.length > 0);
+  const maxStep = furthestStep(Boolean(controller.document), controller.analysisComplete);
   if (currentStep > maxStep) currentStep = maxStep;
   renderStatusBar();
   renderBanners();

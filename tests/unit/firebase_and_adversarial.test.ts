@@ -467,4 +467,50 @@ describe("Firebase AI Logic ONLY_IN_CLOUD, App Check, Remote Config & Adversaria
     await new Promise((r) => setTimeout(r, 170));
     expect(typeof serverResponded).toBe("boolean");
   });
+  it("records a real cloud call that found nothing as a finished cloud check, not a practice run", async () => {
+    const ctrl = new ClauseGuardSessionController();
+    await ctrl.ingestFileOrText({
+      fileName: SYNTHETIC_SAMPLE_CONTRACTS[0].fileName,
+      mimeType: "text/plain",
+      text: SYNTHETIC_SAMPLE_CONTRACTS[0].text,
+    });
+    await ctrl.acceptAllPendingEntities();
+    ctrl.privacyMode = "HYBRID_ANONYMIZED";
+    await ctrl.approveCurrentPayload();
+
+    let requests = 0;
+    activeServer = http.createServer((_req, res) => {
+      requests++;
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          candidates: [
+            {
+              content: { role: "model", parts: [{ text: JSON.stringify({ findings: [] }) }] },
+              finishReason: "STOP",
+            },
+          ],
+        })
+      );
+    });
+    await new Promise<void>((resolve) => activeServer!.listen(0, "127.0.0.1", resolve));
+    const addr = activeServer.address() as { port: number };
+    installJsdomAbortSignalFetchBridge();
+    ctrl.setFirebaseConfig({
+      apiKey: "test-key-empty",
+      projectId: "test-proj-empty",
+      appId: "1:123456:web:empty",
+      firebaseBaseUrl: `http://127.0.0.1:${addr.port}`,
+      cloudModelId: "gemini-3.5-flash-lite",
+      customAppCheckTokenProvider: async () => ({ token: "tok-empty", expireTimeMillis: Date.now() + 3600_000 }),
+    });
+
+    expect(ctrl.analysisComplete).toBe(false);
+    const res = await ctrl.runApprovedCloudAnalysis({ allowSimulatedCloud: false });
+    expect(requests).toBe(1);
+    expect(res).toEqual([]);
+    expect(ctrl.analysisComplete).toBe(true);
+    expect(ctrl.lastCloudSdkSource).toBe("in_cloud");
+    expect(ctrl.cloudInferenceSource).toMatch(/^FIREBASE_AI_LOGIC_ONLY_IN_CLOUD/);
+  });
 });
