@@ -30,7 +30,7 @@ Check it: [start the walk](https://clauseguard-hybrid-1c5e2.web.app/#walk), [gui
 
 ### Potential Impact
 
-People are told to paste leases, medical bills and contracts into chatbots. Tenants, patients and small businesses are the audience. The tool lets them get a first-pass risk check without sending names, IBANs or IDs. Five made-up samples cover these cases. No real users have tried it yet, and we make no usage claim.
+People are told to paste leases, medical bills and contracts into chatbots. Tenants, patients and small businesses are the audience. The tool lets them get a first-pass risk check without sending names, IBANs or IDs. Five made-up samples cover these cases. No real users have tried it yet, and I make no usage claim.
 
 Check it: [samples.ts](https://github.com/anindyasundarbera/ClauseGuard/blob/main/src/ui/samples.ts), [README section 9 (limitations)](https://github.com/anindyasundarbera/ClauseGuard/blob/main/README.md#9-limitations-read-these).
 
@@ -58,25 +58,25 @@ Leases, medical bills and contracts are full of names, IBANs, patient IDs and pr
 
 ClauseGuard is a four-step privacy airlock in Chrome. **Import** a PDF, Word or text file (parsed locally). **Review** the sensitive items it finds (names, IBANs, emails, IDs, amounts) and accept, reject or add your own. **Approve** the exact cleaned text that would leave the device; the approval is bound to its SHA-256 and goes stale if anything changes. **Results**: a cloud Gemini model flags risky clauses (for example an unreasonable deposit rule or hidden fee) using placeholders only, and the real names are put back locally in your browser. If you prefer, **Check on this device only** keeps everything local, even offline. Two aids make this easy to check. A "Left this device" note in the side panel counts requests to cloud AI from the browser's own Resource Timing record and shows a short fingerprint of the approved text. A "Walk through a sample lease" card on the Start screen gives one hint per step.
 
-## How we built it (Firebase AI Logic)
+## How I built it (Firebase AI Logic)
 
 Firebase AI Logic's hybrid inference is the core, not an add-on. The same `firebase/ai` SDK is used in two explicit modes:
 
-- `InferenceMode.ONLY_ON_DEVICE` for anything touching raw text: entity extraction and local clause triage with Chrome's on-device Gemma. We deliberately avoid `PREFER_ON_DEVICE`, because its silent cloud fallback would break the privacy promise. If the model is missing we fail closed to deterministic local detection, labelled `DEGRADED_DETERMINISTIC_SAFE`.
+- `InferenceMode.ONLY_ON_DEVICE` for anything touching raw text: entity extraction and local clause triage with Chrome's on-device Gemma. I deliberately avoid `PREFER_ON_DEVICE`, because its silent cloud fallback would break the privacy promise. If the model is missing it fails closed to deterministic local detection, labelled `DEGRADED_DETERMINISTIC_SAFE`.
 - `InferenceMode.ONLY_IN_CLOUD` for cross-clause reasoning, only on the human-approved redacted payload, with Firebase App Check (reCAPTCHA Enterprise; debug token on localhost only). `initializeAppCheck` runs before `getAI`.
 - After every call the app checks `response.inferenceSource` (`on_device` or `in_cloud`) and rejects a mismatch, and shows the observed source in the UI.
 - Firebase Remote Config tunes the model name, playbook and output-token limit, but the client rejects any remote value that would weaken approval, the leak preflight or App Check.
 
 Around that: TypeScript and Vite, pdf.js and JSZip for local parsing, deterministic detectors plus a document-scoped entity graph, a SHA-256 approval state machine, a `ZeroCanaryPreflight` leak scan, Vitest for unit tests, and Playwright with the Chrome DevTools Protocol to record every network request in browser-level tests. Code paths are listed in the README.
 
-## Challenges we ran into
+## Challenges I ran into
 
-- Chrome's on-device model is a moving target: on Chrome 156 the component updater failed on a 32-bit size overflow for the ~2.3 GiB Gemma component, so we wrote a verified fallback installer; on Chrome 158 availability varied with profile state before the live run passed. We report readiness honestly in the UI instead of faking it.
-- Making "nothing leaves" provable, not just stated: we log every request with CDP and plant canary strings to check they never appear in a cloud body, URL or console.
-- Keeping redaction lossless while names overlap (we index longest surface first; 42/42 synthetic documents round-trip exactly).
+- Chrome's on-device model is a moving target: on Chrome 156 the component updater failed on a 32-bit size overflow for the ~2.3 GiB Gemma component, so I wrote a verified fallback installer; on Chrome 158 availability varied with profile state before the live run passed. I report readiness honestly in the UI instead of faking it.
+- Making "nothing leaves" provable, not just stated: I log every request with CDP and plant canary strings to check they never appear in a cloud body, URL or console.
+- Keeping redaction lossless while names overlap (I index longest surface first; 42/42 synthetic documents round-trip exactly).
 - Turning a privacy-engineer's flow into something a tenant or patient can follow in four steps.
 
-## Accomplishments that we're proud of
+## Accomplishments that I'm proud of
 
 All from files in `evidence/`:
 
@@ -84,13 +84,13 @@ All from files in `evidence/`:
 - Live on-device run on Chrome 158: Gemma available, two samples processed, 0 external requests in all phases, and an offline run (`navigator.onLine=false`) completed using the on-device model.
 - One real cloud Gemini call is recorded (2026-11-27): `gemini-3.5-flash-lite`, HTTP 200, App Check `ATTESTATION_VERIFIED`, no raw hidden values in the request body. It ran on localhost with an App Check debug token, on one sample.
 - Approval is byte-exact: sent SHA-256 equals approved SHA-256, and a post-approval edit blocks the cloud call.
-- Detector benchmark on our own 42-document synthetic corpus: precision 0.991, recall 0.872 (be aware: synthetic, self-made data; recall is not perfect, which is why a human reviews).
+- Detector benchmark on my own 42-document synthetic corpus: precision 0.991, recall 0.872 (be aware: synthetic, self-made data; recall is not perfect, which is why a human reviews).
 
-## What we learned
+## What I learned
 
 - `ONLY_ON_DEVICE` plus `ONLY_IN_CLOUD` with a human gate gives a stronger privacy story than `PREFER_ON_DEVICE`, because the user can see the line between the two.
-- Checking `inferenceSource` on every response turns "we think it ran locally" into something testable.
-- On-device models add value on top of deterministic rules, but in our live run they added one entity on one of two samples. We would rather say so than oversell it.
+- Checking `inferenceSource` on every response turns "I think it ran locally" into something testable.
+- On-device models add value on top of deterministic rules, but in my live run they added one entity on one of two samples. I would rather say so than oversell it.
 - Hosting and browser-flag realities (HTTPS contexts, App Check domains, model download time) shape the demo as much as the code.
 
 ## What's next
@@ -107,7 +107,7 @@ TypeScript, Vite, Vitest, Firebase AI Logic (`firebase/ai`), Firebase App Check 
 
 ## Required disclosures (paste into the "additional info" / testing instructions fields)
 
-- **How Firebase AI Logic is used:** see "How we built it". Imported and called at runtime in `src/core/firebase/firebaseClient.ts`, `src/core/orchestration/nanoAdapter.ts`, `src/core/inference/approvalMachine.ts`.
+- **How Firebase AI Logic is used:** see "How I built it". Imported and called at runtime in `src/core/firebase/firebaseClient.ts`, `src/core/orchestration/nanoAdapter.ts`, `src/core/inference/approvalMachine.ts`.
 - **Pre-existing code:** None. All work on ClauseGuard started on 2026-11-17, inside the submission period (Nov 11 - Nov 30, 2026). The first commit (`0daed88`) is from that day, and the full history of this repository is public.
 - **AI-generated media:** the demo video voice and sound effects are AI-generated (ElevenLabs, credited in the video description); the music was made for the video. All documents shown are made-up samples.
 - **AI coding assistants** (Claude Code) were used to write and test parts of the code and docs. Standard open-source libraries are used under their own licences.
