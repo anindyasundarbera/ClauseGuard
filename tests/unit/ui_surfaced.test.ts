@@ -63,6 +63,9 @@ describe("cloud status after an App Check refusal", () => {
     expect(refused.tone).toBe("warn");
     expect(refused.headline).toContain("nothing was sent");
     expect(describeCloud({ hasLiveCloudConfig: false } as typeof t, true).chip).toBe("Cloud: not set up");
+    const off = describeCloud(t, false, true);
+    expect(off.chip).toBe("Offline: stays on this device");
+    expect(off.headline).toContain("nothing leaves");
     expect(isCloudVerificationError(new Error("[ERR_APP_CHECK_ATTESTATION_FAILED] token rejected"))).toBe(true);
     expect(isCloudVerificationError(new Error("network down"))).toBe(false);
   });

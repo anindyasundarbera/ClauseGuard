@@ -124,8 +124,16 @@ function describeDeviceAiBase(
 
 export function describeCloud(
   t: ObservedFirebaseTelemetry,
-  refused = false
+  refused = false,
+  offline = false
 ): { tone: Tone; headline: string; chip: string } {
+  if (offline) {
+    return {
+      tone: "neutral",
+      headline: "Deeper check: you are offline, so everything runs on this device and nothing leaves it",
+      chip: "Offline: stays on this device",
+    };
+  }
   if (!t.hasLiveCloudConfig) {
     return {
       tone: "neutral",

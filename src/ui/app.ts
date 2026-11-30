@@ -502,6 +502,9 @@ async function run(
   }
 }
 
+window.addEventListener("online", () => renderStatusBar());
+window.addEventListener("offline", () => renderStatusBar());
+
 function renderStatusBar(): void {
   const telemetry = controller.getObservedFirebaseTelemetry();
   const ai = describeDeviceAi(controller.readinessState, telemetry.downloadProgressPct);
@@ -519,7 +522,7 @@ function renderStatusBar(): void {
   el("device-ai-chip-fill").style.width = `${pct ?? 0}%`;
   renderAiBanner(ai);
   announceDownload(pct);
-  const cloud = describeCloud(telemetry, cloudRefused);
+  const cloud = describeCloud(telemetry, cloudRefused, typeof navigator !== "undefined" && navigator.onLine === false);
   el("cloud-dot").className = `dot dot-${cloud.tone}`;
   el("cloud-headline").textContent = cloud.headline;
   el("cloud-chip").textContent = cloud.chip;
